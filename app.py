@@ -15,12 +15,14 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+
 # ==========================================
-# 2. CSS TAMPILAN
+# 2. CSS TAMPILAN APLIKASI
 # ==========================================
 
 st.markdown("""
 <style>
+
 .stApp {
     background: linear-gradient(135deg, #eef7ff, #f8fcff);
 }
@@ -107,12 +109,13 @@ div.stButton > button:hover {
 footer {
     visibility: hidden;
 }
+
 </style>
 """, unsafe_allow_html=True)
 
 
 # ==========================================
-# 3. TIM DEVELOPER
+# 3. DATA TIM DEVELOPER
 # ==========================================
 
 tim_developer = [
@@ -130,18 +133,10 @@ with st.sidebar:
 
     st.markdown("## 🐟 FishFresh AI")
 
-    st.markdown("""
-    <div style="
-        background:#eaf4ff;
-        padding:16px;
-        border-radius:12px;
-        color:#174b78;
-        line-height:1.7;
-    ">
-        <b>Proyek Tugas Besar</b><br><br>
-        Mata Kuliah Pengolahan Citra
-    </div>
-    """, unsafe_allow_html=True)
+    st.info(
+        "Proyek Tugas Besar\n\n"
+        "Mata Kuliah Pengolahan Citra"
+    )
 
     st.markdown("---")
 
@@ -149,15 +144,19 @@ with st.sidebar:
 
     for inisial, nama, jabatan in tim_developer:
 
-        st.markdown(f"""
-        <div class="team-card">
-            <span class="team-avatar">{inisial}</span>
-            <b>{nama}</b><br>
-            <small>{jabatan}</small>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(
+            f"""
+            <div class="team-card">
+                <span class="team-avatar">{inisial}</span>
+                <b>{nama}</b><br>
+                <small>{jabatan}</small>
+            </div>
+            """,
+            unsafe_allow_html=True
+        )
 
     st.markdown("---")
+
     st.caption("© 2026 FishFresh AI")
 
 
@@ -167,19 +166,25 @@ with st.sidebar:
 
 @st.cache_resource
 def load_model():
+
     return tf.keras.models.load_model(
         "model_ikan_cnn.keras"
     )
 
+
 try:
+
     model = load_model()
 
 except Exception as e:
+
     st.error("Model tidak berhasil dimuat.")
+
     st.write(
         "Pastikan file model_ikan_cnn.keras "
         "tersedia di repository GitHub."
     )
+
     st.stop()
 
 
@@ -187,8 +192,8 @@ except Exception as e:
 # 6. NAMA KELAS
 # ==========================================
 
-# Urutan kelas harus sama dengan urutan
-# kelas saat model dilatih di Google Colab.
+# Sesuaikan urutan kelas dengan model
+# yang dilatih di Google Colab.
 
 class_names = [
     "Fresh",
@@ -203,6 +208,7 @@ class_names = [
 
 st.markdown("""
 <div class="hero">
+
     <h1>🐟 FishFresh AI</h1>
 
     <p>
@@ -213,6 +219,7 @@ st.markdown("""
     <p>
         Proyek Tugas Besar Mata Kuliah Pengolahan Citra
     </p>
+
 </div>
 """, unsafe_allow_html=True)
 
@@ -224,6 +231,7 @@ st.markdown("""
 col1, col2, col3 = st.columns(3)
 
 with col1:
+
     st.markdown("""
     <div class="info-card">
         <h3>🧠 Teknologi CNN</h3>
@@ -234,7 +242,9 @@ with col1:
     </div>
     """, unsafe_allow_html=True)
 
+
 with col2:
+
     st.markdown("""
     <div class="info-card">
         <h3>📊 3 Kategori</h3>
@@ -245,7 +255,9 @@ with col2:
     </div>
     """, unsafe_allow_html=True)
 
+
 with col3:
+
     st.markdown("""
     <div class="info-card">
         <h3>📷 Analisis Gambar</h3>
@@ -262,6 +274,7 @@ with col3:
 # ==========================================
 
 st.markdown("<br>", unsafe_allow_html=True)
+
 st.markdown("## 📷 Upload Gambar Ikan")
 
 st.write(
@@ -323,7 +336,7 @@ if uploaded_file is not None:
                     axis=0
                 )
 
-                # Prediksi model CNN
+                # Prediksi menggunakan model CNN
                 prediction = model.predict(
                     img_array,
                     verbose=0
@@ -342,9 +355,11 @@ if uploaded_file is not None:
                     prediction[0][predicted_index] * 100
                 )
 
-                # Menyimpan hasil
+                # Menyimpan hasil prediksi
                 st.session_state["predicted_class"] = predicted_class
+
                 st.session_state["confidence"] = confidence
+
                 st.session_state["prediction"] = prediction[0]
 
 
@@ -355,11 +370,16 @@ if uploaded_file is not None:
 if "predicted_class" in st.session_state:
 
     predicted_class = st.session_state["predicted_class"]
+
     confidence = st.session_state["confidence"]
+
     prediction = st.session_state["prediction"]
 
     st.markdown("---")
-    st.markdown("## 📊 Hasil Analisis Kesegaran Ikan")
+
+    st.markdown(
+        "## 📊 Hasil Analisis Kesegaran Ikan"
+    )
 
     if predicted_class == "Fresh":
 
@@ -372,7 +392,9 @@ if "predicted_class" in st.session_state:
 
     elif predicted_class == "Moderate Freshness":
 
-        st.warning("🐟 Kategori: MODERATE FRESHNESS")
+        st.warning(
+            "🐟 Kategori: MODERATE FRESHNESS"
+        )
 
         st.write(
             "Gambar ikan diklasifikasikan "
@@ -388,7 +410,6 @@ if "predicted_class" in st.session_state:
             "ke dalam kategori tidak segar."
         )
 
-    # Tingkat keyakinan
     st.markdown(
         f"### Tingkat Keyakinan Prediksi: {confidence:.2f}%"
     )
@@ -396,16 +417,19 @@ if "predicted_class" in st.session_state:
     st.progress(confidence / 100)
 
 
-# ==========================================
-# 12. PERSENTASE SETIAP KATEGORI
-# ==========================================
+    # ======================================
+    # 12. PERSENTASE SETIAP KATEGORI
+    # ======================================
 
     st.markdown("---")
+
     st.markdown("### 📈 Persentase Setiap Kategori")
 
     for i, class_name in enumerate(class_names):
 
-        percentage = float(prediction[i] * 100)
+        percentage = float(
+            prediction[i] * 100
+        )
 
         st.write(
             f"**{class_name}: {percentage:.2f}%**"
@@ -414,11 +438,12 @@ if "predicted_class" in st.session_state:
         st.progress(percentage / 100)
 
 
-# ==========================================
-# 13. KETERANGAN HASIL
-# ==========================================
+    # ======================================
+    # 13. KETERANGAN HASIL
+    # ======================================
 
     st.markdown("---")
+
     st.markdown("### 📝 Keterangan Hasil")
 
     if predicted_class == "Fresh":
@@ -448,14 +473,16 @@ if "predicted_class" in st.session_state:
     )
 
 
-# ==========================================
-# 14. TOMBOL HAPUS HASIL
-# ==========================================
+    # ======================================
+    # 14. TOMBOL HAPUS HASIL
+    # ======================================
 
     if st.button("Hapus Hasil Analisis"):
 
         del st.session_state["predicted_class"]
+
         del st.session_state["confidence"]
+
         del st.session_state["prediction"]
 
         st.rerun()
@@ -468,31 +495,21 @@ if "predicted_class" in st.session_state:
 st.markdown("---")
 
 st.markdown(
-    """
-    <div style="
-        text-align:center;
-        padding:20px;
-        color:#526575;
-    ">
+    "## 🐟 FishFresh AI",
+    text_alignment="center"
+)
 
-        <h3 style="color:#07516b;">
-            🐟 FishFresh AI
-        </h3>
+st.markdown(
+    "Proyek Tugas Besar Pengolahan Citra",
+    text_alignment="center"
+)
 
-        <p>
-            Proyek Tugas Besar Pengolahan Citra
-        </p>
+st.markdown(
+    "Klasifikasi Tingkat Kesegaran Ikan Menggunakan "
+    "Convolutional Neural Network (CNN)",
+    text_alignment="center"
+)
 
-        <p>
-            Klasifikasi Tingkat Kesegaran Ikan
-            Menggunakan Convolutional Neural Network (CNN)
-        </p>
-
-        <small>
-            © 2026 FishFresh AI | All Rights Reserved
-        </small>
-
-    </div>
-    """,
-    unsafe_allow_html=True
+st.caption(
+    "© 2026 FishFresh AI | All Rights Reserved"
 )

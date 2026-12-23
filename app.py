@@ -202,26 +202,29 @@ class_names = [
 ]
 
 
+
 # ==========================================
 # 7. HEADER UTAMA
 # ==========================================
 
-st.markdown("""
-<div class="hero">
+st.markdown("---")
 
-    <h1>🐟 FishFresh AI</h1>
+st.title("🐟 FishFresh AI")
 
-    <p>
-        Sistem Klasifikasi Tingkat Kesegaran Ikan
-        Menggunakan Convolutional Neural Network (CNN)
-    </p>
+st.subheader(
+    "Sistem Klasifikasi Tingkat Kesegaran Ikan"
+)
 
-    <p>
-        Proyek Tugas Besar Mata Kuliah Pengolahan Citra
-    </p>
+st.write(
+    "Menggunakan Convolutional Neural Network (CNN)"
+)
 
-</div>
-""", unsafe_allow_html=True)
+st.info(
+    "Proyek Tugas Besar Mata Kuliah Pengolahan Citra"
+)
+
+st.markdown("---")
+
 
 
 # ==========================================
@@ -488,28 +491,25 @@ if "predicted_class" in st.session_state:
         st.rerun()
 
 
+
 # ==========================================
 # 15. FOOTER
 # ==========================================
 
 st.markdown("---")
 
-st.markdown(
-    "## 🐟 FishFresh AI",
-    text_alignment="center"
+st.title("🐟 FishFresh AI")
+
+st.write(
+    "Proyek Tugas Besar Pengolahan Citra"
 )
 
-st.markdown(
-    "Proyek Tugas Besar Pengolahan Citra",
-    text_alignment="center"
-)
-
-st.markdown(
-    "Klasifikasi Tingkat Kesegaran Ikan Menggunakan "
-    "Convolutional Neural Network (CNN)",
-    text_alignment="center"
+st.write(
+    "Klasifikasi Tingkat Kesegaran Ikan "
+    "Menggunakan Convolutional Neural Network (CNN)"
 )
 
 st.caption(
     "© 2026 FishFresh AI | All Rights Reserved"
 )
+

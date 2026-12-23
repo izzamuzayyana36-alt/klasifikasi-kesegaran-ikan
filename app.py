@@ -1,10 +1,8 @@
 
-
 import streamlit as st
 import tensorflow as tf
 import numpy as np
 from PIL import Image
-import os
 
 # ==========================================
 # 1. KONFIGURASI HALAMAN
@@ -18,7 +16,7 @@ st.set_page_config(
 )
 
 # ==========================================
-# 2. CSS / TAMPILAN APLIKASI
+# 2. CSS TAMPILAN
 # ==========================================
 
 st.markdown("""
@@ -71,14 +69,6 @@ st.markdown("""
     color: #526575;
 }
 
-.result-card {
-    background: white;
-    border-radius: 18px;
-    padding: 25px;
-    border: 1px solid #dceaf2;
-    box-shadow: 0 5px 18px rgba(0,0,0,0.06);
-}
-
 .team-card {
     background: #f0f7fb;
     padding: 12px;
@@ -117,12 +107,12 @@ div.stButton > button:hover {
 footer {
     visibility: hidden;
 }
-
 </style>
 """, unsafe_allow_html=True)
 
+
 # ==========================================
-# 3. INFORMASI TIM DEVELOPER
+# 3. TIM DEVELOPER
 # ==========================================
 
 tim_developer = [
@@ -130,6 +120,7 @@ tim_developer = [
     ("N", "Nahya Maulidia", "AI Research & Development"),
     ("M", "Munawarah", "UI/UX & Documentation")
 ]
+
 
 # ==========================================
 # 4. SIDEBAR
@@ -147,14 +138,8 @@ with st.sidebar:
         color:#174b78;
         line-height:1.7;
     ">
-        <b>Digital Image Processing Project</b><br><br>
-
-        Fish Freshness Classification Using
-        Convolutional Neural Network (CNN)<br><br>
-
-        Informatics Engineering<br>
-        Faculty of Engineering<br>
-        Universitas Jabal Ghafur
+        <b>Proyek Tugas Besar</b><br><br>
+        Mata Kuliah Pengolahan Citra
     </div>
     """, unsafe_allow_html=True)
 
@@ -163,6 +148,7 @@ with st.sidebar:
     st.markdown("## 👩‍💻 Tim Developer")
 
     for inisial, nama, jabatan in tim_developer:
+
         st.markdown(f"""
         <div class="team-card">
             <span class="team-avatar">{inisial}</span>
@@ -172,9 +158,8 @@ with st.sidebar:
         """, unsafe_allow_html=True)
 
     st.markdown("---")
-
     st.caption("© 2026 FishFresh AI")
-    st.caption("Digital Image Processing")
+
 
 # ==========================================
 # 5. MEMUAT MODEL CNN
@@ -182,27 +167,35 @@ with st.sidebar:
 
 @st.cache_resource
 def load_model():
-    return tf.keras.models.load_model("model_ikan_cnn.keras")
+    return tf.keras.models.load_model(
+        "model_ikan_cnn.keras"
+    )
 
 try:
     model = load_model()
+
 except Exception as e:
     st.error("Model tidak berhasil dimuat.")
-    st.write("Pastikan file model_ikan_cnn.keras tersedia di repository GitHub.")
+    st.write(
+        "Pastikan file model_ikan_cnn.keras "
+        "tersedia di repository GitHub."
+    )
     st.stop()
+
 
 # ==========================================
 # 6. NAMA KELAS
 # ==========================================
 
-# Urutan kelas harus sama dengan urutan kelas
-# ketika model CNN dilatih di Google Colab.
+# Urutan kelas harus sama dengan urutan
+# kelas saat model dilatih di Google Colab.
 
 class_names = [
     "Fresh",
     "Moderate Freshness",
     "Spoiled"
 ]
+
 
 # ==========================================
 # 7. HEADER UTAMA
@@ -211,15 +204,18 @@ class_names = [
 st.markdown("""
 <div class="hero">
     <h1>🐟 FishFresh AI</h1>
+
     <p>
         Sistem Klasifikasi Tingkat Kesegaran Ikan
         Menggunakan Convolutional Neural Network (CNN)
     </p>
+
     <p>
-        Proyek Tugas Besar Mata Kuliah Pengolahan Citra Digital
+        Proyek Tugas Besar Mata Kuliah Pengolahan Citra
     </p>
 </div>
 """, unsafe_allow_html=True)
+
 
 # ==========================================
 # 8. INFORMASI APLIKASI
@@ -231,7 +227,10 @@ with col1:
     st.markdown("""
     <div class="info-card">
         <h3>🧠 Teknologi CNN</h3>
-        <p>Convolutional Neural Network untuk analisis citra ikan.</p>
+        <p>
+            Convolutional Neural Network
+            untuk analisis citra ikan.
+        </p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -239,7 +238,10 @@ with col2:
     st.markdown("""
     <div class="info-card">
         <h3>📊 3 Kategori</h3>
-        <p>Fresh, Moderate Freshness, dan Spoiled.</p>
+        <p>
+            Fresh, Moderate Freshness,
+            dan Spoiled.
+        </p>
     </div>
     """, unsafe_allow_html=True)
 
@@ -247,26 +249,31 @@ with col3:
     st.markdown("""
     <div class="info-card">
         <h3>📷 Analisis Gambar</h3>
-        <p>Unggah foto ikan untuk mendapatkan hasil klasifikasi.</p>
+        <p>
+            Unggah foto ikan untuk
+            mendapatkan hasil klasifikasi.
+        </p>
     </div>
     """, unsafe_allow_html=True)
 
-st.markdown("<br>", unsafe_allow_html=True)
 
 # ==========================================
 # 9. UPLOAD GAMBAR IKAN
 # ==========================================
 
+st.markdown("<br>", unsafe_allow_html=True)
 st.markdown("## 📷 Upload Gambar Ikan")
 
 st.write(
-    "Silakan unggah gambar ikan dalam format JPG, JPEG, atau PNG."
+    "Silakan unggah gambar ikan "
+    "dalam format JPG, JPEG, atau PNG."
 )
 
 uploaded_file = st.file_uploader(
     "Pilih gambar ikan",
     type=["jpg", "jpeg", "png"]
 )
+
 
 # ==========================================
 # 10. PROSES PREDIKSI
@@ -290,11 +297,16 @@ if uploaded_file is not None:
 
     with col_result:
 
-        st.markdown("### 🔍 Hasil Klasifikasi")
+        st.markdown("### 🔍 Analisis Kesegaran Ikan")
 
-        if st.button("Mulai Analisis", use_container_width=True):
+        if st.button(
+            "Mulai Analisis",
+            use_container_width=True
+        ):
 
-            with st.spinner("Sedang menganalisis gambar ikan..."):
+            with st.spinner(
+                "Sedang menganalisis gambar ikan..."
+            ):
 
                 # Mengubah ukuran gambar
                 img = image.resize((150, 150))
@@ -306,29 +318,38 @@ if uploaded_file is not None:
                 img_array = img_array / 255.0
 
                 # Menambahkan dimensi batch
-                img_array = np.expand_dims(img_array, axis=0)
+                img_array = np.expand_dims(
+                    img_array,
+                    axis=0
+                )
 
-                # Prediksi menggunakan model CNN
+                # Prediksi model CNN
                 prediction = model.predict(
                     img_array,
                     verbose=0
                 )
 
                 # Mengambil hasil prediksi
-                predicted_index = np.argmax(prediction[0])
+                predicted_index = np.argmax(
+                    prediction[0]
+                )
 
-                predicted_class = class_names[predicted_index]
+                predicted_class = class_names[
+                    predicted_index
+                ]
 
                 confidence = float(
                     prediction[0][predicted_index] * 100
                 )
 
+                # Menyimpan hasil
                 st.session_state["predicted_class"] = predicted_class
                 st.session_state["confidence"] = confidence
                 st.session_state["prediction"] = prediction[0]
 
+
 # ==========================================
-# 11. MENAMPILKAN HASIL
+# 11. MENAMPILKAN HASIL PREDIKSI
 # ==========================================
 
 if "predicted_class" in st.session_state:
@@ -340,75 +361,96 @@ if "predicted_class" in st.session_state:
     st.markdown("---")
     st.markdown("## 📊 Hasil Analisis Kesegaran Ikan")
 
-    st.markdown('<div class="result-card">', unsafe_allow_html=True)
-
     if predicted_class == "Fresh":
 
         st.success("🐟 Kategori: FRESH")
-        st.write("Gambar ikan diklasifikasikan ke dalam kategori segar.")
+
+        st.write(
+            "Gambar ikan diklasifikasikan "
+            "ke dalam kategori segar."
+        )
 
     elif predicted_class == "Moderate Freshness":
 
         st.warning("🐟 Kategori: MODERATE FRESHNESS")
-        st.write("Gambar ikan diklasifikasikan ke dalam kategori kesegaran sedang.")
+
+        st.write(
+            "Gambar ikan diklasifikasikan "
+            "ke dalam kategori kesegaran sedang."
+        )
 
     else:
 
         st.error("🐟 Kategori: SPOILED")
-        st.write("Gambar ikan diklasifikasikan ke dalam kategori tidak segar.")
 
-    st.markdown(f"### Tingkat Keyakinan Prediksi: {confidence:.2f}%")
+        st.write(
+            "Gambar ikan diklasifikasikan "
+            "ke dalam kategori tidak segar."
+        )
+
+    # Tingkat keyakinan
+    st.markdown(
+        f"### Tingkat Keyakinan Prediksi: {confidence:.2f}%"
+    )
 
     st.progress(confidence / 100)
 
-    st.markdown("</div>", unsafe_allow_html=True)
 
-    # --------------------------------------
-    # 12. PERSENTASE SETIAP KATEGORI
-    # --------------------------------------
+# ==========================================
+# 12. PERSENTASE SETIAP KATEGORI
+# ==========================================
 
-    st.markdown("### Persentase Setiap Kategori")
+    st.markdown("---")
+    st.markdown("### 📈 Persentase Setiap Kategori")
 
     for i, class_name in enumerate(class_names):
 
         percentage = float(prediction[i] * 100)
 
-        st.write(f"**{class_name}: {percentage:.2f}%**")
+        st.write(
+            f"**{class_name}: {percentage:.2f}%**"
+        )
 
         st.progress(percentage / 100)
 
-    # --------------------------------------
-    # 13. KETERANGAN HASIL
-    # --------------------------------------
+
+# ==========================================
+# 13. KETERANGAN HASIL
+# ==========================================
 
     st.markdown("---")
-    st.markdown("### 📝 Keterangan")
+    st.markdown("### 📝 Keterangan Hasil")
 
     if predicted_class == "Fresh":
 
         st.info(
-            "Model mengidentifikasi ciri visual pada gambar "
-            "sebagai kategori ikan segar."
+            "Model mengidentifikasi ciri visual pada "
+            "gambar sebagai kategori ikan segar."
         )
 
     elif predicted_class == "Moderate Freshness":
 
         st.warning(
-            "Model mengidentifikasi ciri visual pada gambar "
-            "sebagai kategori kesegaran sedang."
+            "Model mengidentifikasi ciri visual pada "
+            "gambar sebagai kategori kesegaran sedang."
         )
 
     else:
 
         st.error(
-            "Model mengidentifikasi ciri visual pada gambar "
-            "sebagai kategori ikan tidak segar."
+            "Model mengidentifikasi ciri visual pada "
+            "gambar sebagai kategori ikan tidak segar."
         )
 
     st.caption(
-        "Catatan: Hasil merupakan prediksi berdasarkan citra "
-        "dan bukan jaminan keamanan pangan ikan."
+        "Catatan: Hasil merupakan prediksi berdasarkan "
+        "citra dan bukan jaminan keamanan pangan ikan."
     )
+
+
+# ==========================================
+# 14. TOMBOL HAPUS HASIL
+# ==========================================
 
     if st.button("Hapus Hasil Analisis"):
 
@@ -418,36 +460,39 @@ if "predicted_class" in st.session_state:
 
         st.rerun()
 
+
 # ==========================================
-# 14. FOOTER
+# 15. FOOTER
 # ==========================================
 
 st.markdown("---")
 
-st.markdown("""
-<div style="
-    text-align:center;
-    padding:20px;
-    color:#526575;
-">
-    <h3 style="color:#07516b;">🐟 FishFresh AI</h3>
+st.markdown(
+    """
+    <div style="
+        text-align:center;
+        padding:20px;
+        color:#526575;
+    ">
 
-    <p>
-        Proyek Tugas Besar Pengolahan Citra Digital
-    </p>
+        <h3 style="color:#07516b;">
+            🐟 FishFresh AI
+        </h3>
 
-    <p>
-        Klasifikasi Tingkat Kesegaran Ikan
-        Menggunakan Convolutional Neural Network (CNN)
-    </p>
+        <p>
+            Proyek Tugas Besar Pengolahan Citra
+        </p>
 
-    <p>
-        Program Studi Teknik Informatika<br>
-        Fakultas Teknik<br>
-        Universitas Jabal Ghafur
-    </p>
+        <p>
+            Klasifikasi Tingkat Kesegaran Ikan
+            Menggunakan Convolutional Neural Network (CNN)
+        </p>
 
-    <small>© 2026 FishFresh AI | All Rights Reserved</small>
-</div>
-""", unsafe_allow_html=True)
+        <small>
+            © 2026 FishFresh AI | All Rights Reserved
+        </small>
 
+    </div>
+    """,
+    unsafe_allow_html=True
+)

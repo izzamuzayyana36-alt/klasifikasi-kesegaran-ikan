@@ -204,30 +204,30 @@ class_names = [
 
 
 
+
 # ==========================================
 # 7. HEADER UTAMA
 # ==========================================
 
 st.markdown("---")
 
-st.title(
-    "🐟 FishFresh AI",
-    text_alignment="center"
-)
+kolom_kiri, kolom_tengah, kolom_kanan = st.columns([1, 3, 1])
 
-st.subheader(
-    "Sistem Klasifikasi Tingkat Kesegaran Ikan",
-    text_alignment="center"
-)
+with kolom_tengah:
 
-st.write(
-    "Menggunakan Convolutional Neural Network (CNN)",
-    text_alignment="center"
-)
+    st.title("🐟 FishFresh AI")
 
-st.info(
-    "Proyek Tugas Besar Mata Kuliah Pengolahan Citra"
-)
+    st.subheader(
+        "Sistem Klasifikasi Tingkat Kesegaran Ikan"
+    )
+
+    st.write(
+        "Menggunakan Convolutional Neural Network (CNN)"
+    )
+
+    st.info(
+        "Proyek Tugas Besar Mata Kuliah Pengolahan Citra"
+    )
 
 st.markdown("---")
 
@@ -499,29 +499,26 @@ if "predicted_class" in st.session_state:
 
 
 
+
 # ==========================================
 # 15. FOOTER
 # ==========================================
 
 st.markdown("---")
 
-st.title(
-    "🐟 FishFresh AI",
-    text_alignment="center"
-)
+kolom_kiri, kolom_tengah, kolom_kanan = st.columns([1, 3, 1])
 
-st.write(
-    "Proyek Tugas Besar Pengolahan Citra",
-    text_alignment="center"
-)
+with kolom_tengah:
 
-st.write(
-    "Klasifikasi Tingkat Kesegaran Ikan "
-    "Menggunakan Convolutional Neural Network (CNN)",
-    text_alignment="center"
-)
+    st.subheader("🐟 FishFresh AI")
 
-st.caption(
-    "© 2026 FishFresh AI | All Rights Reserved"
-)
+    st.write("Proyek Tugas Besar Pengolahan Citra")
 
+    st.write(
+        "Klasifikasi Tingkat Kesegaran Ikan "
+        "Menggunakan Convolutional Neural Network (CNN)"
+    )
+
+    st.caption(
+        "© 2026 FishFresh AI | All Rights Reserved"
+    )

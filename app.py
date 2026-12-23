@@ -1,278 +1,453 @@
 
+
 import streamlit as st
 import tensorflow as tf
 import numpy as np
 from PIL import Image
 import os
 
-# =========================
-# KONFIGURASI HALAMAN
-# =========================
+# ==========================================
+# 1. KONFIGURASI HALAMAN
+# ==========================================
+
 st.set_page_config(
     page_title="FishFresh AI",
     page_icon="🐟",
     layout="wide",
-    initial_sidebar_state="collapsed"
+    initial_sidebar_state="expanded"
 )
 
-# =========================
-# DESAIN CSS
-# =========================
+# ==========================================
+# 2. CSS / TAMPILAN APLIKASI
+# ==========================================
+
 st.markdown("""
 <style>
 .stApp {
-    background: linear-gradient(135deg, #eef8fc, #f7fbff);
+    background: linear-gradient(135deg, #eef7ff, #f8fcff);
 }
 
 .block-container {
-    max-width: 1100px;
     padding-top: 2rem;
-    padding-bottom: 3rem;
+    padding-bottom: 2rem;
 }
 
 .hero {
-    background: linear-gradient(120deg, #063b59, #087e9c);
+    background: linear-gradient(120deg, #063b55, #087e8b);
     padding: 35px;
-    border-radius: 22px;
+    border-radius: 20px;
     color: white;
     text-align: center;
     margin-bottom: 25px;
-    box-shadow: 0 8px 25px rgba(0, 70, 100, 0.15);
 }
 
 .hero h1 {
     color: white;
-    font-size: 38px;
+    font-size: 42px;
     margin-bottom: 10px;
 }
 
 .hero p {
-    color: #e0f7ff;
-    font-size: 16px;
+    color: #e4f5fa;
+    font-size: 17px;
 }
 
 .info-card {
     background: white;
-    border: 1px solid #dcecf3;
     padding: 22px;
-    border-radius: 17px;
+    border-radius: 15px;
     text-align: center;
-    min-height: 125px;
-    box-shadow: 0 4px 15px rgba(0, 60, 90, 0.05);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    border: 1px solid #e1edf5;
+    min-height: 140px;
+}
+
+.info-card h3 {
+    color: #07516b;
+    margin-bottom: 8px;
+}
+
+.info-card p {
+    color: #526575;
 }
 
 .result-card {
     background: white;
-    padding: 25px;
     border-radius: 18px;
-    border-left: 6px solid #0796a8;
-    box-shadow: 0 5px 20px rgba(0, 60, 90, 0.08);
-    margin-top: 15px;
+    padding: 25px;
+    border: 1px solid #dceaf2;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.06);
 }
 
-.section-title {
-    color: #064b68;
-    font-size: 23px;
-    font-weight: 700;
-    margin-top: 15px;
-}
-
-.footer {
-    text-align: center;
-    color: #718096;
-    font-size: 13px;
-    padding: 25px 0 5px 0;
-}
-
-.stButton > button {
-    background: linear-gradient(90deg, #087e9c, #06a6b5);
-    color: white;
-    border: none;
+.team-card {
+    background: #f0f7fb;
+    padding: 12px;
     border-radius: 12px;
-    padding: 12px 25px;
-    font-weight: bold;
-    width: 100%;
-    min-height: 48px;
+    margin-bottom: 12px;
+    color: #16445a;
 }
 
-.stButton > button:hover {
-    background: #065b78;
+.team-avatar {
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+    background: #087e8b;
     color: white;
-    border: none;
+    border-radius: 50%;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    margin-right: 10px;
 }
 
-[data-testid="stFileUploader"] {
-    background: white;
-    padding: 18px;
-    border-radius: 15px;
-    border: 1px dashed #0796a8;
+div.stButton > button {
+    background: #087e8b;
+    color: white;
+    border-radius: 10px;
+    border: none;
+    padding: 10px 25px;
+    font-weight: bold;
 }
+
+div.stButton > button:hover {
+    background: #063b55;
+    color: white;
+}
+
+footer {
+    visibility: hidden;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
-# =========================
-# HEADER
-# =========================
-st.markdown("""
-<div class="hero">
-    <h1>🐟 FishFresh AI</h1>
-    <p>Sistem Cerdas Klasifikasi Tingkat Kesegaran Ikan</p>
-    <p>Teknologi Artificial Intelligence dengan Convolutional Neural Network (CNN)</p>
-</div>
-""", unsafe_allow_html=True)
+# ==========================================
+# 3. INFORMASI TIM DEVELOPER
+# ==========================================
 
-# =========================
-# INFORMASI
-# =========================
-c1, c2, c3 = st.columns(3)
+tim_developer = [
+    ("I", "Izza Muzayyana", "Project Founder & Lead Developer"),
+    ("N", "Nahya Maulidia", "AI Research & Development"),
+    ("M", "Munawarah", "UI/UX & Documentation")
+]
 
-with c1:
+# ==========================================
+# 4. SIDEBAR
+# ==========================================
+
+with st.sidebar:
+
+    st.markdown("## 🐟 FishFresh AI")
+
     st.markdown("""
-    <div class="info-card">
-        <h2>🧠</h2>
-        <b>Teknologi CNN</b>
-        <p>Deep Learning</p>
+    <div style="
+        background:#eaf4ff;
+        padding:16px;
+        border-radius:12px;
+        color:#174b78;
+        line-height:1.7;
+    ">
+        <b>Digital Image Processing Project</b><br><br>
+
+        Fish Freshness Classification Using
+        Convolutional Neural Network (CNN)<br><br>
+
+        Informatics Engineering<br>
+        Faculty of Engineering<br>
+        Universitas Jabal Ghafur
     </div>
     """, unsafe_allow_html=True)
 
-with c2:
-    st.markdown("""
-    <div class="info-card">
-        <h2>🐟</h2>
-        <b>3 Kategori</b>
-        <p>Klasifikasi Ikan</p>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown("---")
 
-with c3:
-    st.markdown("""
-    <div class="info-card">
-        <h2>⚡</h2>
-        <b>Prediksi AI</b>
-        <p>Hasil Otomatis</p>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown("## 👩‍💻 Tim Developer")
 
-st.write("")
+    for inisial, nama, jabatan in tim_developer:
+        st.markdown(f"""
+        <div class="team-card">
+            <span class="team-avatar">{inisial}</span>
+            <b>{nama}</b><br>
+            <small>{jabatan}</small>
+        </div>
+        """, unsafe_allow_html=True)
 
-# =========================
-# MODEL
-# =========================
-MODEL_PATH = "model_ikan_cnn.keras"
+    st.markdown("---")
 
-# Pastikan urutan ini sama dengan urutan kelas saat training
+    st.caption("© 2026 FishFresh AI")
+    st.caption("Digital Image Processing")
+
+# ==========================================
+# 5. MEMUAT MODEL CNN
+# ==========================================
+
+@st.cache_resource
+def load_model():
+    return tf.keras.models.load_model("model_ikan_cnn.keras")
+
+try:
+    model = load_model()
+except Exception as e:
+    st.error("Model tidak berhasil dimuat.")
+    st.write("Pastikan file model_ikan_cnn.keras tersedia di repository GitHub.")
+    st.stop()
+
+# ==========================================
+# 6. NAMA KELAS
+# ==========================================
+
+# Urutan kelas harus sama dengan urutan kelas
+# ketika model CNN dilatih di Google Colab.
+
 class_names = [
     "Fresh",
     "Moderate Freshness",
     "Spoiled"
 ]
 
-@st.cache_resource
-def load_model():
-    return tf.keras.models.load_model(MODEL_PATH)
+# ==========================================
+# 7. HEADER UTAMA
+# ==========================================
 
-if not os.path.exists(MODEL_PATH):
-    st.error("File model_ikan_cnn.keras tidak ditemukan.")
-    st.stop()
+st.markdown("""
+<div class="hero">
+    <h1>🐟 FishFresh AI</h1>
+    <p>
+        Sistem Klasifikasi Tingkat Kesegaran Ikan
+        Menggunakan Convolutional Neural Network (CNN)
+    </p>
+    <p>
+        Proyek Tugas Besar Mata Kuliah Pengolahan Citra Digital
+    </p>
+</div>
+""", unsafe_allow_html=True)
 
-try:
-    model = load_model()
-except Exception as e:
-    st.error(f"Model gagal dimuat: {e}")
-    st.stop()
+# ==========================================
+# 8. INFORMASI APLIKASI
+# ==========================================
 
-# =========================
-# UPLOAD GAMBAR
-# =========================
-st.markdown('<div class="section-title">📸 Unggah Foto Ikan</div>',
-            unsafe_allow_html=True)
+col1, col2, col3 = st.columns(3)
 
-st.write("Pilih gambar ikan untuk dianalisis oleh sistem AI.")
+with col1:
+    st.markdown("""
+    <div class="info-card">
+        <h3>🧠 Teknologi CNN</h3>
+        <p>Convolutional Neural Network untuk analisis citra ikan.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+with col2:
+    st.markdown("""
+    <div class="info-card">
+        <h3>📊 3 Kategori</h3>
+        <p>Fresh, Moderate Freshness, dan Spoiled.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+with col3:
+    st.markdown("""
+    <div class="info-card">
+        <h3>📷 Analisis Gambar</h3>
+        <p>Unggah foto ikan untuk mendapatkan hasil klasifikasi.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+st.markdown("<br>", unsafe_allow_html=True)
+
+# ==========================================
+# 9. UPLOAD GAMBAR IKAN
+# ==========================================
+
+st.markdown("## 📷 Upload Gambar Ikan")
+
+st.write(
+    "Silakan unggah gambar ikan dalam format JPG, JPEG, atau PNG."
+)
 
 uploaded_file = st.file_uploader(
-    "Pilih foto ikan",
-    type=["jpg", "jpeg", "png"],
-    help="Format gambar JPG, JPEG, atau PNG."
+    "Pilih gambar ikan",
+    type=["jpg", "jpeg", "png"]
 )
+
+# ==========================================
+# 10. PROSES PREDIKSI
+# ==========================================
 
 if uploaded_file is not None:
 
     image = Image.open(uploaded_file).convert("RGB")
 
-    left, right = st.columns([1, 1], gap="large")
+    col_image, col_result = st.columns([1, 1])
 
-    with left:
+    with col_image:
+
+        st.markdown("### 🖼️ Gambar yang Diunggah")
+
         st.image(
             image,
-            caption="Gambar ikan yang diunggah",
+            caption="Foto ikan",
             use_container_width=True
         )
 
-    with right:
-        st.markdown("### 🔍 Siap Dianalisis")
-        st.write("Pastikan objek ikan terlihat jelas pada gambar.")
-        st.write("Tekan tombol di bawah untuk memulai klasifikasi.")
+    with col_result:
 
-        analyze = st.button(
-            "🚀 ANALISIS KESEGARAN IKAN",
-            use_container_width=True
-        )
+        st.markdown("### 🔍 Hasil Klasifikasi")
 
-    if analyze:
-        with st.spinner("AI sedang menganalisis gambar..."):
+        if st.button("Mulai Analisis", use_container_width=True):
 
-            resized = image.resize((150, 150))
-            image_array = np.array(resized).astype("float32") / 255.0
-            image_array = np.expand_dims(image_array, axis=0)
+            with st.spinner("Sedang menganalisis gambar ikan..."):
 
-            prediction = model.predict(image_array, verbose=0)[0]
+                # Mengubah ukuran gambar
+                img = image.resize((150, 150))
 
-            predicted_index = int(np.argmax(prediction))
-            predicted_class = class_names[predicted_index]
-            confidence = float(prediction[predicted_index]) * 100
+                # Mengubah gambar menjadi array
+                img_array = np.array(img)
 
-        st.markdown("---")
-        st.markdown(
-            '<div class="section-title">📊 Hasil Analisis AI</div>',
-            unsafe_allow_html=True
-        )
+                # Normalisasi gambar
+                img_array = img_array / 255.0
 
-        st.markdown(
-            f"""
-            <div class="result-card">
-                <h3>Hasil Klasifikasi</h3>
-                <h1 style="color:#087e9c;">{predicted_class}</h1>
-                <p>Keyakinan model: <b>{confidence:.2f}%</b></p>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
+                # Menambahkan dimensi batch
+                img_array = np.expand_dims(img_array, axis=0)
 
-        st.progress(confidence / 100)
+                # Prediksi menggunakan model CNN
+                prediction = model.predict(
+                    img_array,
+                    verbose=0
+                )
 
-        st.markdown("### Persentase Setiap Kategori")
+                # Mengambil hasil prediksi
+                predicted_index = np.argmax(prediction[0])
 
-        for i, name in enumerate(class_names):
-            score = float(prediction[i]) * 100
-            st.write(f"**{name} — {score:.2f}%**")
-            st.progress(score / 100)
+                predicted_class = class_names[predicted_index]
+
+                confidence = float(
+                    prediction[0][predicted_index] * 100
+                )
+
+                st.session_state["predicted_class"] = predicted_class
+                st.session_state["confidence"] = confidence
+                st.session_state["prediction"] = prediction[0]
+
+# ==========================================
+# 11. MENAMPILKAN HASIL
+# ==========================================
+
+if "predicted_class" in st.session_state:
+
+    predicted_class = st.session_state["predicted_class"]
+    confidence = st.session_state["confidence"]
+    prediction = st.session_state["prediction"]
+
+    st.markdown("---")
+    st.markdown("## 📊 Hasil Analisis Kesegaran Ikan")
+
+    st.markdown('<div class="result-card">', unsafe_allow_html=True)
+
+    if predicted_class == "Fresh":
+
+        st.success("🐟 Kategori: FRESH")
+        st.write("Gambar ikan diklasifikasikan ke dalam kategori segar.")
+
+    elif predicted_class == "Moderate Freshness":
+
+        st.warning("🐟 Kategori: MODERATE FRESHNESS")
+        st.write("Gambar ikan diklasifikasikan ke dalam kategori kesegaran sedang.")
+
+    else:
+
+        st.error("🐟 Kategori: SPOILED")
+        st.write("Gambar ikan diklasifikasikan ke dalam kategori tidak segar.")
+
+    st.markdown(f"### Tingkat Keyakinan Prediksi: {confidence:.2f}%")
+
+    st.progress(confidence / 100)
+
+    st.markdown("</div>", unsafe_allow_html=True)
+
+    # --------------------------------------
+    # 12. PERSENTASE SETIAP KATEGORI
+    # --------------------------------------
+
+    st.markdown("### Persentase Setiap Kategori")
+
+    for i, class_name in enumerate(class_names):
+
+        percentage = float(prediction[i] * 100)
+
+        st.write(f"**{class_name}: {percentage:.2f}%**")
+
+        st.progress(percentage / 100)
+
+    # --------------------------------------
+    # 13. KETERANGAN HASIL
+    # --------------------------------------
+
+    st.markdown("---")
+    st.markdown("### 📝 Keterangan")
+
+    if predicted_class == "Fresh":
 
         st.info(
-            "Catatan: Hasil merupakan prediksi berdasarkan gambar "
-            "dan bukan jaminan keamanan atau kelayakan konsumsi ikan."
+            "Model mengidentifikasi ciri visual pada gambar "
+            "sebagai kategori ikan segar."
         )
 
-else:
-    st.info("Silakan unggah foto ikan terlebih dahulu untuk memulai analisis.")
+    elif predicted_class == "Moderate Freshness":
 
-# =========================
-# FOOTER
-# =========================
+        st.warning(
+            "Model mengidentifikasi ciri visual pada gambar "
+            "sebagai kategori kesegaran sedang."
+        )
+
+    else:
+
+        st.error(
+            "Model mengidentifikasi ciri visual pada gambar "
+            "sebagai kategori ikan tidak segar."
+        )
+
+    st.caption(
+        "Catatan: Hasil merupakan prediksi berdasarkan citra "
+        "dan bukan jaminan keamanan pangan ikan."
+    )
+
+    if st.button("Hapus Hasil Analisis"):
+
+        del st.session_state["predicted_class"]
+        del st.session_state["confidence"]
+        del st.session_state["prediction"]
+
+        st.rerun()
+
+# ==========================================
+# 14. FOOTER
+# ==========================================
+
+st.markdown("---")
+
 st.markdown("""
-<div class="footer">
-    <hr>
-    <b>FishFresh AI</b><br>
-    Proyek Tugas Besar Artificial Intelligence<br>
-    Klasifikasi Tingkat Kesegaran Ikan Menggunakan CNN
+<div style="
+    text-align:center;
+    padding:20px;
+    color:#526575;
+">
+    <h3 style="color:#07516b;">🐟 FishFresh AI</h3>
+
+    <p>
+        Proyek Tugas Besar Pengolahan Citra Digital
+    </p>
+
+    <p>
+        Klasifikasi Tingkat Kesegaran Ikan
+        Menggunakan Convolutional Neural Network (CNN)
+    </p>
+
+    <p>
+        Program Studi Teknik Informatika<br>
+        Fakultas Teknik<br>
+        Universitas Jabal Ghafur
+    </p>
+
+    <small>© 2026 FishFresh AI | All Rights Reserved</small>
 </div>
 """, unsafe_allow_html=True)
+

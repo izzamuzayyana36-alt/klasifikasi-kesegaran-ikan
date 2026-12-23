@@ -203,20 +203,26 @@ class_names = [
 
 
 
+
 # ==========================================
 # 7. HEADER UTAMA
 # ==========================================
 
 st.markdown("---")
 
-st.title("🐟 FishFresh AI")
+st.title(
+    "🐟 FishFresh AI",
+    text_alignment="center"
+)
 
 st.subheader(
-    "Sistem Klasifikasi Tingkat Kesegaran Ikan"
+    "Sistem Klasifikasi Tingkat Kesegaran Ikan",
+    text_alignment="center"
 )
 
 st.write(
-    "Menggunakan Convolutional Neural Network (CNN)"
+    "Menggunakan Convolutional Neural Network (CNN)",
+    text_alignment="center"
 )
 
 st.info(
@@ -492,21 +498,27 @@ if "predicted_class" in st.session_state:
 
 
 
+
 # ==========================================
 # 15. FOOTER
 # ==========================================
 
 st.markdown("---")
 
-st.title("🐟 FishFresh AI")
+st.title(
+    "🐟 FishFresh AI",
+    text_alignment="center"
+)
 
 st.write(
-    "Proyek Tugas Besar Pengolahan Citra"
+    "Proyek Tugas Besar Pengolahan Citra",
+    text_alignment="center"
 )
 
 st.write(
     "Klasifikasi Tingkat Kesegaran Ikan "
-    "Menggunakan Convolutional Neural Network (CNN)"
+    "Menggunakan Convolutional Neural Network (CNN)",
+    text_alignment="center"
 )
 
 st.caption(

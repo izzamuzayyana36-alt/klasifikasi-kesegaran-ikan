@@ -297,6 +297,7 @@ uploaded_file = st.file_uploader(
 )
 
 
+
 # ==========================================
 # 10. PROSES PREDIKSI
 # ==========================================
@@ -308,9 +309,7 @@ if uploaded_file is not None:
     col_image, col_result = st.columns([1, 1])
 
     with col_image:
-
         st.markdown("### 🖼️ Gambar yang Diunggah")
-
         st.image(
             image,
             caption="Foto ikan",
@@ -318,59 +317,33 @@ if uploaded_file is not None:
         )
 
     with col_result:
-
         st.markdown("### 🔍 Analisis Kesegaran Ikan")
 
-        if st.button(
-            "Mulai Analisis",
-            use_container_width=True
-        ):
+        if st.button("Mulai Analisis", use_container_width=True):
 
-            with st.spinner(
-                "Sedang menganalisis gambar ikan..."
-            ):
+            with st.spinner("Sedang menganalisis gambar..."):
 
-                # Mengubah ukuran gambar
+                # Samakan ukuran dengan training
                 img = image.resize((150, 150))
 
-                # Mengubah gambar menjadi array
-                img_array = np.array(img)
-
                 # Normalisasi gambar
-                img_array = img_array / 255.0
+                img_array = np.array(img).astype("float32") / 255.0
 
-                # Menambahkan dimensi batch
-                img_array = np.expand_dims(
-                    img_array,
-                    axis=0
-                )
+                # Tambahkan dimensi batch
+                img_array = np.expand_dims(img_array, axis=0)
 
-                # Prediksi menggunakan model CNN
-                prediction = model.predict(
-                    img_array,
-                    verbose=0
-                )
+                # Prediksi
+                prediction = model.predict(img_array, verbose=0)[0]
 
-                # Mengambil hasil prediksi
-                predicted_index = np.argmax(
-                    prediction[0]
-                )
+                predicted_index = int(np.argmax(prediction))
 
-                predicted_class = class_names[
-                    predicted_index
-                ]
+                predicted_class = class_names[predicted_index]
 
-                confidence = float(
-                    prediction[0][predicted_index] * 100
-                )
+                confidence = float(prediction[predicted_index] * 100)
 
-                # Menyimpan hasil prediksi
                 st.session_state["predicted_class"] = predicted_class
-
                 st.session_state["confidence"] = confidence
-
-                st.session_state["prediction"] = prediction[0]
-
+                st.session_state["prediction"] = prediction
 
 # ==========================================
 # 11. MENAMPILKAN HASIL PREDIKSI

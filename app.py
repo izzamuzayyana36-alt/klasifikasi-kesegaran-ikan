@@ -298,6 +298,7 @@ uploaded_file = st.file_uploader(
 
 
 
+
 # ==========================================
 # 10. PROSES PREDIKSI
 # ==========================================
@@ -323,17 +324,16 @@ if uploaded_file is not None:
 
             with st.spinner("Sedang menganalisis gambar..."):
 
-                # Samakan ukuran dengan training
                 img = image.resize((150, 150))
 
-                # Normalisasi gambar
                 img_array = np.array(img).astype("float32") / 255.0
 
-                # Tambahkan dimensi batch
                 img_array = np.expand_dims(img_array, axis=0)
 
-                # Prediksi
-                prediction = model.predict(img_array, verbose=0)[0]
+                prediction = model.predict(
+                    img_array,
+                    verbose=0
+                )[0]
 
                 predicted_index = int(np.argmax(prediction))
 
@@ -344,6 +344,8 @@ if uploaded_file is not None:
                 st.session_state["predicted_class"] = predicted_class
                 st.session_state["confidence"] = confidence
                 st.session_state["prediction"] = prediction
+
+                st.session_state["analysis_done"] = True
 
 # ==========================================
 # 11. MENAMPILKAN HASIL PREDIKSI

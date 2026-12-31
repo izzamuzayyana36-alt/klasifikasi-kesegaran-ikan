@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 
 # ==========================================
-# 1. KONFIGURASI HALAMAN
+# 1. KONFIGURASI APLIKASI
 # ==========================================
 
 st.set_page_config(
@@ -15,14 +15,25 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+IMAGE_SIZE = (150, 150)
+
+# Urutan kelas sesuai flow_from_directory
+class_names = [
+    "Fresh",
+    "Moderate Freshness",
+    "Spoiled"
+]
+
+# Batas keyakinan yang diharapkan
+MIN_CONFIDENCE = 90.0
+
 
 # ==========================================
-# 2. CSS TAMPILAN APLIKASI
+# 2. CSS TAMPILAN
 # ==========================================
 
 st.markdown("""
 <style>
-
 .stApp {
     background: linear-gradient(135deg, #eef7ff, #f8fcff);
 }
@@ -30,26 +41,6 @@ st.markdown("""
 .block-container {
     padding-top: 2rem;
     padding-bottom: 2rem;
-}
-
-.hero {
-    background: linear-gradient(120deg, #063b55, #087e8b);
-    padding: 35px;
-    border-radius: 20px;
-    color: white;
-    text-align: center;
-    margin-bottom: 25px;
-}
-
-.hero h1 {
-    color: white;
-    font-size: 42px;
-    margin-bottom: 10px;
-}
-
-.hero p {
-    color: #e4f5fa;
-    font-size: 17px;
 }
 
 .info-card {
@@ -64,7 +55,6 @@ st.markdown("""
 
 .info-card h3 {
     color: #07516b;
-    margin-bottom: 8px;
 }
 
 .info-card p {
@@ -109,13 +99,12 @@ div.stButton > button:hover {
 footer {
     visibility: hidden;
 }
-
 </style>
 """, unsafe_allow_html=True)
 
 
 # ==========================================
-# 3. DATA TIM DEVELOPER
+# 3. TIM DEVELOPER
 # ==========================================
 
 tim_developer = [
@@ -139,7 +128,6 @@ with st.sidebar:
     )
 
     st.markdown("---")
-
     st.markdown("## 👩‍💻 Tim Developer")
 
     for inisial, nama, jabatan in tim_developer:
@@ -156,7 +144,6 @@ with st.sidebar:
         )
 
     st.markdown("---")
-
     st.caption("© 2026 FishFresh AI")
 
 
@@ -167,46 +154,41 @@ with st.sidebar:
 @st.cache_resource
 def load_model():
 
-    return tf.keras.models.load_model(
-        "model_ikan_cnn.keras"
+    model = tf.keras.models.load_model(
+        "model_ikan_cnn.keras",
+        compile=False
     )
+
+    return model
 
 
 try:
 
     model = load_model()
 
+    # Memastikan model memiliki 3 output
+    if model.output_shape[-1] != len(class_names):
+        st.error(
+            "Jumlah output model tidak sesuai "
+            "dengan jumlah kategori ikan."
+        )
+        st.stop()
+
 except Exception as e:
 
-    st.error("Model tidak berhasil dimuat.")
+    st.error("Model CNN gagal dimuat.")
 
     st.write(
-        "Pastikan file model_ikan_cnn.keras "
+        "Pastikan model_ikan_cnn.keras "
         "tersedia di repository GitHub."
     )
 
+    st.code(str(e))
     st.stop()
 
 
 # ==========================================
-# 6. NAMA KELAS
-# ==========================================
-
-# Sesuaikan urutan kelas dengan model
-# yang dilatih di Google Colab.
-
-class_names = [
-    "Fresh",
-    "Moderate Freshness",
-    "Spoiled"
-]
-
-
-
-
-
-# ==========================================
-# 7. HEADER UTAMA
+# 6. HEADER UTAMA
 # ==========================================
 
 st.markdown("---")
@@ -232,9 +214,8 @@ with kolom_tengah:
 st.markdown("---")
 
 
-
 # ==========================================
-# 8. INFORMASI APLIKASI
+# 7. INFORMASI APLIKASI
 # ==========================================
 
 col1, col2, col3 = st.columns(3)
@@ -251,7 +232,6 @@ with col1:
     </div>
     """, unsafe_allow_html=True)
 
-
 with col2:
 
     st.markdown("""
@@ -263,7 +243,6 @@ with col2:
         </p>
     </div>
     """, unsafe_allow_html=True)
-
 
 with col3:
 
@@ -279,11 +258,10 @@ with col3:
 
 
 # ==========================================
-# 9. UPLOAD GAMBAR IKAN
+# 8. UPLOAD GAMBAR
 # ==========================================
 
-st.markdown("<br>", unsafe_allow_html=True)
-
+st.markdown("---")
 st.markdown("## 📷 Upload Gambar Ikan")
 
 st.write(
@@ -297,61 +275,107 @@ uploaded_file = st.file_uploader(
 )
 
 
-
-
 # ==========================================
-# 10. PROSES PREDIKSI
+# 9. PROSES PREDIKSI CNN
 # ==========================================
 
 if uploaded_file is not None:
 
-    image = Image.open(uploaded_file).convert("RGB")
+    try:
 
-    col_image, col_result = st.columns([1, 1])
+        image = Image.open(uploaded_file).convert("RGB")
 
-    with col_image:
-        st.markdown("### 🖼️ Gambar yang Diunggah")
-        st.image(
-            image,
-            caption="Foto ikan",
-            use_container_width=True
-        )
+        col_image, col_result = st.columns([1, 1])
 
-    with col_result:
-        st.markdown("### 🔍 Analisis Kesegaran Ikan")
+        with col_image:
 
-        if st.button("Mulai Analisis", use_container_width=True):
+            st.markdown("### 🖼️ Gambar yang Diunggah")
 
-            with st.spinner("Sedang menganalisis gambar..."):
+            st.image(
+                image,
+                caption="Foto ikan",
+                use_container_width=True
+            )
 
-                img = image.resize((150, 150))
+        with col_result:
 
-                img_array = np.array(img).astype("float32") / 255.0
+            st.markdown("### 🔍 Analisis Kesegaran Ikan")
 
-                img_array = np.expand_dims(img_array, axis=0)
+            if st.button(
+                "Mulai Analisis",
+                use_container_width=True
+            ):
 
-                prediction = model.predict(
-                    img_array,
-                    verbose=0
-                )[0]
+                with st.spinner("Sedang menganalisis gambar..."):
 
-                predicted_index = int(np.argmax(prediction))
+                    # Ukuran gambar sesuai pelatihan
+                    img = image.resize(IMAGE_SIZE)
 
-                predicted_class = class_names[predicted_index]
+                    # Normalisasi piksel 0 sampai 1
+                    img_array = np.array(
+                        img,
+                        dtype=np.float32
+                    ) / 255.0
 
-                confidence = float(prediction[predicted_index] * 100)
+                    # Menambahkan dimensi batch
+                    img_array = np.expand_dims(
+                        img_array,
+                        axis=0
+                    )
 
-                st.session_state["predicted_class"] = predicted_class
-                st.session_state["confidence"] = confidence
-                st.session_state["prediction"] = prediction
+                    # Prediksi menggunakan CNN
+                    prediction = model.predict(
+                        img_array,
+                        verbose=0
+                    )[0]
 
-                st.session_state["analysis_done"] = True
+                    # Memeriksa hasil prediksi
+                    if (
+                        len(prediction) != 3
+                        or not np.all(np.isfinite(prediction))
+                    ):
+                        st.error(
+                            "Hasil prediksi model tidak valid."
+                        )
+                        st.stop()
+
+                    # Mengambil probabilitas tertinggi
+                    predicted_index = int(
+                        np.argmax(prediction)
+                    )
+
+                    predicted_class = class_names[
+                        predicted_index
+                    ]
+
+                    confidence = float(
+                        prediction[predicted_index] * 100
+                    )
+
+                    # Menyimpan hasil
+                    st.session_state["predicted_class"] = (
+                        predicted_class
+                    )
+
+                    st.session_state["confidence"] = confidence
+
+                    st.session_state["prediction"] = prediction
+
+                    st.session_state["analysis_done"] = True
+
+                    st.rerun()
+
+    except Exception as e:
+
+        st.error("Terjadi kesalahan saat memproses gambar.")
+        st.code(str(e))
+
 
 # ==========================================
-# 11. MENAMPILKAN HASIL PREDIKSI
+# 10. MENAMPILKAN HASIL PREDIKSI
 # ==========================================
 
-if "predicted_class" in st.session_state:
+if st.session_state.get("analysis_done", False):
 
     predicted_class = st.session_state["predicted_class"]
 
@@ -365,13 +389,14 @@ if "predicted_class" in st.session_state:
         "## 📊 Hasil Analisis Kesegaran Ikan"
     )
 
+    # Menampilkan kategori
     if predicted_class == "Fresh":
 
         st.success("🐟 Kategori: FRESH")
 
         st.write(
-            "Gambar ikan diklasifikasikan "
-            "ke dalam kategori segar."
+            "Model mengidentifikasi ciri visual "
+            "gambar sebagai kategori ikan segar."
         )
 
     elif predicted_class == "Moderate Freshness":
@@ -381,8 +406,8 @@ if "predicted_class" in st.session_state:
         )
 
         st.write(
-            "Gambar ikan diklasifikasikan "
-            "ke dalam kategori kesegaran sedang."
+            "Model mengidentifikasi ciri visual "
+            "gambar sebagai kategori kesegaran sedang."
         )
 
     else:
@@ -390,19 +415,35 @@ if "predicted_class" in st.session_state:
         st.error("🐟 Kategori: SPOILED")
 
         st.write(
-            "Gambar ikan diklasifikasikan "
-            "ke dalam kategori tidak segar."
+            "Model mengidentifikasi ciri visual "
+            "gambar sebagai kategori ikan tidak segar."
         )
 
+    # Menampilkan keyakinan sebenarnya
     st.markdown(
         f"### Tingkat Keyakinan Prediksi: {confidence:.2f}%"
     )
 
     st.progress(confidence / 100)
 
+    # Status target 90%
+    if confidence >= MIN_CONFIDENCE:
+
+        st.success(
+            "Tingkat keyakinan prediksi mencapai "
+            "target minimal 90%."
+        )
+
+    else:
+
+        st.warning(
+            "Tingkat keyakinan belum mencapai 90%. "
+            "Hasil prediksi perlu diperhatikan dan "
+            "model perlu dievaluasi."
+        )
 
     # ======================================
-    # 12. PERSENTASE SETIAP KATEGORI
+    # 11. PERSENTASE SETIAP KATEGORI
     # ======================================
 
     st.markdown("---")
@@ -411,9 +452,7 @@ if "predicted_class" in st.session_state:
 
     for i, class_name in enumerate(class_names):
 
-        percentage = float(
-            prediction[i] * 100
-        )
+        percentage = float(prediction[i] * 100)
 
         st.write(
             f"**{class_name}: {percentage:.2f}%**"
@@ -421,34 +460,42 @@ if "predicted_class" in st.session_state:
 
         st.progress(percentage / 100)
 
-
     # ======================================
-    # 13. KETERANGAN HASIL
+    # 12. KETERANGAN HASIL
     # ======================================
 
     st.markdown("---")
 
     st.markdown("### 📝 Keterangan Hasil")
 
-    if predicted_class == "Fresh":
+    if confidence < MIN_CONFIDENCE:
 
         st.info(
-            "Model mengidentifikasi ciri visual pada "
-            "gambar sebagai kategori ikan segar."
+            "Model masih memiliki tingkat keyakinan "
+            "di bawah 90%. Disarankan menggunakan "
+            "foto yang lebih jelas dan mengevaluasi "
+            "model CNN."
+        )
+
+    elif predicted_class == "Fresh":
+
+        st.success(
+            "Model mengidentifikasi ciri visual "
+            "pada gambar sebagai kategori ikan segar."
         )
 
     elif predicted_class == "Moderate Freshness":
 
         st.warning(
-            "Model mengidentifikasi ciri visual pada "
-            "gambar sebagai kategori kesegaran sedang."
+            "Model mengidentifikasi ciri visual "
+            "pada gambar sebagai kategori kesegaran sedang."
         )
 
     else:
 
         st.error(
-            "Model mengidentifikasi ciri visual pada "
-            "gambar sebagai kategori ikan tidak segar."
+            "Model mengidentifikasi ciri visual "
+            "pada gambar sebagai kategori ikan tidak segar."
         )
 
     st.caption(
@@ -456,27 +503,26 @@ if "predicted_class" in st.session_state:
         "citra dan bukan jaminan keamanan pangan ikan."
     )
 
-
     # ======================================
-    # 14. TOMBOL HAPUS HASIL
+    # 13. HAPUS HASIL
     # ======================================
 
     if st.button("Hapus Hasil Analisis"):
 
-        del st.session_state["predicted_class"]
+        for key in [
+            "predicted_class",
+            "confidence",
+            "prediction",
+            "analysis_done"
+        ]:
 
-        del st.session_state["confidence"]
-
-        del st.session_state["prediction"]
+            st.session_state.pop(key, None)
 
         st.rerun()
 
 
-
-
-
 # ==========================================
-# 15. FOOTER
+# 14. FOOTER
 # ==========================================
 
 st.markdown("---")
